@@ -1,25 +1,30 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/pay/:path*",
-      "destination": "/paywall"
+      "destination": "/paywall.html"
     },
     {
       "source": "/checkout/:path*",
-      "destination": "/paywall"
+      "destination": "/paywall.html"
     },
     {
       "source": "/test/:path*",
-      "destination": "/paywall"
+      "destination": "/paywall.html"
     },
     {
       "source": "/test",
-      "destination": "/paywall"
-    },
-    {
-      "source": "/api/:match*",
-      "destination": "https://6afaf4b100234cab448f.appwrite.network/api/:match*"
+      "destination": "/paywall.html"
     }
   ]
 }
