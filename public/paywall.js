@@ -56,10 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // If order ID is 'new', empty, 'pay', or 'test', automatically create a dynamic checkout!
     if (!orderId || orderId === 'pay' || orderId === 'new' || orderId === 'test') {
       const urlParams = new URLSearchParams(window.location.search);
-      const defaultAmt = isTestRoute ? 1.00 : 199.00;
-      const reqAmount = parseFloat(urlParams.get('amount')) || defaultAmt;
-      const customerName = isTestRoute ? 'Test User' : 'Gateway Source Customer';
-      const note = isTestRoute ? 'Payment Gateway Test ₹1.00' : 'Complete Gateway Source Code';
+      const reqAmount = parseFloat(urlParams.get('amount')) || (isTestRoute ? 1.00 : 199.00);
+      const customerName = urlParams.get('name') || 'Customer';
+      const note = urlParams.get('note') || 'UPI Order Payment';
       await createNewDynamicOrder(reqAmount, customerName, note, isTestRoute);
       return;
     }
@@ -75,10 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const data = await res.json();
       if (!data.success || !data.order) {
-        showToast('Order not found. Generating new dynamic order...');
+        showToast('Order not found. Creating a new payment…');
         const defaultAmt = isTestRoute ? 1.00 : 199.00;
-        const note = isTestRoute ? 'Payment Gateway Test ₹1.00' : 'Complete Gateway Source Code';
-        setTimeout(() => createNewDynamicOrder(defaultAmt, 'Customer', note, isTestRoute), 1200);
+        setTimeout(() => createNewDynamicOrder(defaultAmt, 'Customer', 'UPI Order Payment', isTestRoute), 1200);
         return;
       }
 
@@ -131,36 +129,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = orderData.merchant || {};
 
     orderRefDisplay.textContent = o.orderId || o.orderCode;
-    merchantNameDisplay.textContent = m.businessName || 'Apex Cloud & Payments';
-    merchantLogo.textContent = ((m.businessName || 'Apex')[0] || 'A').toUpperCase();
-    amountDisplay.textContent = `₹${parseFloat(o.amount).toFixed(2)}`;
+    merchantNameDisplay.textContent = m.businessName || 'Verified Merchant';
+    merchantLogo.textContent = ((m.businessName || 'P')[0] || 'P').toUpperCase();
+    const formattedAmt = parseFloat(o.amount).toFixed(2);
+    amountDisplay.textContent = `₹${formattedAmt}`;
 
-    const isTestOrder = isTestRoute || (o.note && o.note.toLowerCase().includes('test')) || (parseFloat(o.amount) <= 5);
-    if (isTestOrder) {
-      purposeDisplay.textContent = o.note || 'UPI System Test Payment • ₹1 Auto-Verification';
-      const productBadge = document.querySelector('.product-badge span');
-      const productTitleText = document.querySelector('.product-title-text');
-      if (productBadge) productBadge.textContent = '⚡ TEST PAYMENT (₹1)';
-      if (productTitleText) productTitleText.textContent = 'Make a ₹1 payment to test live bank credit auto-verification and success screen';
-      const downPaymentSpan = document.querySelector('.down-payment-label span:last-child');
-      if (downPaymentSpan) downPaymentSpan.textContent = 'SCAN & PAY EXACT ₹1 • INSTANT AUTO-VERIFICATION';
-      if (btnPayAgain) btnPayAgain.textContent = 'Test Again (New ₹1)';
-    } else {
-      purposeDisplay.textContent = o.note || 'Make a payment and get source code of complete payment gateway';
-      if (btnPayAgain) btnPayAgain.textContent = 'Pay Again (New ₹199)';
-    }
+    purposeDisplay.textContent = o.note || 'Secure UPI Payment';
+    const productBadge = document.querySelector('.product-badge span');
+    const productTitleText = document.querySelector('.product-title-text');
+    const downPaymentSpan = document.querySelector('.down-payment-label span:last-child');
+    if (productBadge) productBadge.textContent = 'Instant Confirmation';
+    if (productTitleText) productTitleText.textContent = `Pay exactly ₹${formattedAmt} via any UPI app for instant verification.`;
+    if (downPaymentSpan) downPaymentSpan.textContent = `SCAN & PAY EXACT ₹${formattedAmt} • AUTO-VERIFICATION`;
+    if (btnPayAgain) btnPayAgain.textContent = 'New Payment';
     
     // Dynamic QR with exact pre-filled amount
     if (o.dynamicQrDataUrl) {
       dynamicQrImg.src = o.dynamicQrDataUrl;
     }
     
-    upiIdDisplay.textContent = m.upiId || '8789601387@fam';
+    upiIdDisplay.textContent = m.upiId || '';
 
-    // Show PhonePe intent specifically on test route (/test/new or ₹1 test payments)
+    // Always show PhonePe intent for live orders too
     const btnPhonePe = document.getElementById('btnPhonePe');
     if (btnPhonePe) {
-      btnPhonePe.style.display = isTestOrder ? 'flex' : 'none';
+      btnPhonePe.style.display = 'flex';
     }
 
     // 1-Tap Mobile Intent Deep-Links configuration

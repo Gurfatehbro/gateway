@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Secure UPI Checkout • AuraPay</title>
+  <title>Secure UPI Checkout</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,9 +21,9 @@
       <!-- Top Brand Header -->
       <div class="card-top">
         <div class="merchant-badge">
-          <div class="merchant-logo-mark" id="merchantLogo">A</div>
+          <div class="merchant-logo-mark" id="merchantLogo">P</div>
           <div>
-            <h2 class="merchant-name" id="merchantNameDisplay">Apex Cloud &amp; Payments</h2>
+            <h2 class="merchant-name" id="merchantNameDisplay">Verified Merchant</h2>
             <div class="verified-merchant-tag">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <polyline points="20 6 9 17 4 12"/>
@@ -43,19 +43,18 @@
       <div class="amount-hero">
         <span class="currency-tag">Amount to Pay</span>
         <div class="amount-val" id="amountDisplay">₹0.00</div>
-        <div class="amount-purpose" id="purposeDisplay">Make a payment and get source code of complete payment gateway</div>
+        <div class="amount-purpose" id="purposeDisplay">Complete your payment securely via UPI</div>
       </div>
 
       <!-- Digital Product Highlight Banner -->
       <div class="product-highlight-banner">
         <div class="product-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
+            <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-          <span>Instant Download</span>
+          <span>Instant Confirmation</span>
         </div>
-        <p class="product-title-text">Make a payment and get source code of complete payment gateway</p>
+        <p class="product-title-text">Scan the QR or tap any UPI app to complete your payment instantly.</p>
       </div>
 
       <!-- Dynamic QR & Scanner Showcase -->
@@ -131,7 +130,7 @@
         <div class="upi-id-bar">
           <div class="upi-text-wrap">
             <span class="upi-sub">Direct Payee UPI ID</span>
-            <span class="upi-address font-mono" id="upiIdDisplay">8789601387@fam</span>
+            <span class="upi-address font-mono" id="upiIdDisplay">Loading…</span>
           </div>
           <button type="button" class="btn-copy" id="copyUpiBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -199,12 +198,12 @@
         <p class="success-sub">Transaction received and validated via merchant bank alert stream.</p>
       </div>
 
-      <!-- Digital Delivery & Google Drive Download Box -->
+      <!-- Digital Delivery Box -->
       <div class="delivery-card" id="deliveryCard">
         <div class="delivery-header">
-          <span class="delivery-badge">PAYMENT VERIFIED • SOURCE CODE UNLOCKED</span>
-          <h3 class="delivery-title">Your Payment Gateway Source Code is Ready!</h3>
-          <p class="delivery-desc">Redirecting to Google Drive download in <span id="redirectCountdown" class="countdown-pill">3s</span>...</p>
+          <span class="delivery-badge">PAYMENT VERIFIED</span>
+          <h3 class="delivery-title">Your payment has been confirmed!</h3>
+          <p class="delivery-desc">Redirecting in <span id="redirectCountdown" class="countdown-pill">3s</span>…</p>
         </div>
         <a id="btnDownloadDrive" class="btn-download-drive" href="#" target="_blank" rel="noopener noreferrer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -212,7 +211,7 @@
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span>Download Complete Source Code (Google Drive)</span>
+          <span>Continue</span>
         </a>
       </div>
 
@@ -262,7 +261,7 @@
           Check Again
         </button>
         <button type="button" class="btn-pay-again" id="btnPayAgain">
-          Pay Again (New ₹199)
+          New Payment
         </button>
         <button type="button" class="btn-return" id="returnMerchantBtn">
           Done
