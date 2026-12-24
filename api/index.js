@@ -365,8 +365,17 @@ function parseCookies(cookieHeader) {
   return cookies;
 }
 
+function getExpectedAdminPassword() {
+  let raw = process.env.ADMIN_PASSWORD || '';
+  raw = raw.trim();
+  if (raw.length >= 2 && ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'")))) {
+    raw = raw.slice(1, -1);
+  }
+  return raw;
+}
+
 function getSigningSecret() {
-  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+  return process.env.ADMIN_SESSION_SECRET || getExpectedAdminPassword();
 }
 
 function safeEqual(a, b) {
@@ -384,7 +393,7 @@ function createAdminToken() {
 }
 
 function isAdminAuthenticated(req) {
-  if (!process.env.ADMIN_PASSWORD) return true;
+  if (!getExpectedAdminPassword()) return true;
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[ADMIN_COOKIE_NAME];
   if (!token || !token.includes('.')) return false;
@@ -401,17 +410,17 @@ function requireAdmin(req, res, next) {
 }
 
 app.get('/api/admin/session', (req, res) => {
-  const required = Boolean(process.env.ADMIN_PASSWORD);
+  const required = Boolean(getExpectedAdminPassword());
   const authenticated = isAdminAuthenticated(req);
   res.json({ required, authenticated });
 });
 
 app.post('/api/admin/login', (req, res) => {
-  const adminPassword = process.env.ADMIN_PASSWORD;
+  const adminPassword = getExpectedAdminPassword();
   if (!adminPassword) {
     return res.json({ success: true, required: false });
   }
-  const provided = typeof req.body?.password === 'string' ? req.body.password : '';
+  const provided = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
   if (!provided || !safeEqual(provided, adminPassword)) {
     return res.status(401).json({ success: false, error: 'Incorrect password. Please try again.' });
   }
