@@ -347,9 +347,106 @@ app.get('/api/auth/me', async (req, res) => {
 });
 
 // ------------------------------------------------------------------
-// 2. Onboarding & Dashboard Endpoints
+// Stateless Admin Password Auth (HMAC Signed HttpOnly Cookie)
 // ------------------------------------------------------------------
-app.post('/api/merchant/test-email', async (req, res) => {
+const ADMIN_COOKIE_NAME = 'aurapay_admin';
+const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function parseCookies(cookieHeader) {
+  const cookies = {};
+  if (!cookieHeader) return cookies;
+  cookieHeader.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx === -1) return;
+    const key = part.slice(0, idx).trim();
+    const val = decodeURIComponent(part.slice(idx + 1).trim());
+    cookies[key] = val;
+  });
+  return cookies;
+}
+
+function getSigningSecret() {
+  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+}
+
+function safeEqual(a, b) {
+  const ab = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+function createAdminToken() {
+  const secret = getSigningSecret();
+  const payload = String(Date.now() + ADMIN_SESSION_TTL_MS);
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function isAdminAuthenticated(req) {
+  if (!process.env.ADMIN_PASSWORD) return true;
+  const cookies = parseCookies(req.headers.cookie);
+  const token = cookies[ADMIN_COOKIE_NAME];
+  if (!token || !token.includes('.')) return false;
+  const [expStr, sig] = token.split('.');
+  const exp = Number(expStr);
+  if (!exp || Date.now() > exp) return false;
+  const expected = crypto.createHmac('sha256', getSigningSecret()).update(expStr).digest('hex');
+  return safeEqual(sig, expected);
+}
+
+function requireAdmin(req, res, next) {
+  if (isAdminAuthenticated(req)) return next();
+  return res.status(401).json({ error: 'Admin authentication required. Please sign in.' });
+}
+
+app.get('/api/admin/session', (req, res) => {
+  const required = Boolean(process.env.ADMIN_PASSWORD);
+  const authenticated = isAdminAuthenticated(req);
+  res.json({ required, authenticated });
+});
+
+app.post('/api/admin/login', (req, res) => {
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) {
+    return res.json({ success: true, required: false });
+  }
+  const provided = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!provided || !safeEqual(provided, adminPassword)) {
+    return res.status(401).json({ success: false, error: 'Incorrect password. Please try again.' });
+  }
+  const token = createAdminToken();
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.secure;
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${Math.floor(ADMIN_SESSION_TTL_MS / 1000)}`
+  ];
+  if (isHttps) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+  return res.json({ success: true, authenticated: true });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || req.secure;
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=0'
+  ];
+  if (isHttps) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+  return res.json({ success: true });
+});
+
+// ------------------------------------------------------------------
+// 2. Onboarding & Dashboard Endpoints (Admin-Protected)
+// ------------------------------------------------------------------
+app.post('/api/merchant/test-email', requireAdmin, async (req, res) => {
   const { gmailUser, gmailAppPass } = req.body;
   if (!gmailUser || !gmailAppPass) {
     return res.status(400).json({ error: 'Gmail address and App Password required' });
@@ -376,7 +473,7 @@ app.post('/api/merchant/test-email', async (req, res) => {
   }
 });
 
-app.post('/api/merchant/complete-onboarding', async (req, res) => {
+app.post('/api/merchant/complete-onboarding', requireAdmin, async (req, res) => {
   try {
     await ensureMongo();
     const { merchantId, businessName, upiId, qrImagePath, gmailUser, gmailAppPass } = req.body;
@@ -397,7 +494,7 @@ app.post('/api/merchant/complete-onboarding', async (req, res) => {
   }
 });
 
-app.get('/api/merchant/dashboard', async (req, res) => {
+app.get('/api/merchant/dashboard', requireAdmin, async (req, res) => {
   try {
     const merchantId = req.headers['x-merchant-id'] || 'merch_default';
     const merchant = merchantId === 'merch_default'
@@ -441,7 +538,7 @@ app.get('/api/merchant/dashboard', async (req, res) => {
   }
 });
 
-app.post('/api/merchant/create-paywall-link', async (req, res) => {
+app.post('/api/merchant/create-paywall-link', requireAdmin, async (req, res) => {
   try {
     const merchantId = req.headers['x-merchant-id'] || 'merch_default';
     const merchant = merchantId === 'merch_default'
@@ -463,7 +560,7 @@ app.post('/api/merchant/create-paywall-link', async (req, res) => {
   }
 });
 
-app.post('/api/merchant/regenerate-api-key', async (req, res) => {
+app.post('/api/merchant/regenerate-api-key', requireAdmin, async (req, res) => {
   try {
     await ensureMongo();
     const merchantId = req.headers['x-merchant-id'] || 'merch_default';
@@ -675,7 +772,7 @@ app.get(['/api/v1/checkout/events/:orderId', '/api/merchant/events'], (req, res)
   res.end();
 });
 
-app.post('/api/v1/simulate-payment', async (req, res) => {
+app.post('/api/v1/simulate-payment', requireAdmin, async (req, res) => {
   try {
     await ensureMongo();
     const { merchantId = 'merch_default', amount = 1, payerName = 'Concurrent Tester', utr } = req.body;
