@@ -602,67 +602,6 @@ app.get('/api/v1/checkout/status/:orderId', async (req, res) => {
   }
 });
 
-// Safe IMAP diagnostic endpoint (no secrets exposed)
-app.get('/api/debug/imap', async (req, res) => {
-  try {
-    const merchant = await getOrCreateDefaultMerchant();
-    if (!merchant.gmailUser || !merchant.gmailAppPass) {
-      return res.json({ ok: false, error: 'Gmail credentials missing' });
-    }
-    const client = new ImapFlow({
-      host: 'imap.gmail.com',
-      port: 993,
-      secure: true,
-      auth: {
-        user: merchant.gmailUser.trim(),
-        pass: merchant.gmailAppPass.replace(/\s+/g, '')
-      },
-      logger: false,
-      emitLogs: false
-    });
-
-    const recent = [];
-    let total = 0;
-    try {
-      await client.connect();
-      const lock = await client.getMailboxLock('INBOX');
-      try {
-        await client.noop();
-        total = client.mailbox.exists;
-        if (total > 0) {
-          const start = Math.max(1, total - 9);
-          for await (const msg of client.fetch(`${start}:${total}`, { source: true, uid: true })) {
-            const parsed = await simpleParser(msg.source);
-            const payment = parsePaymentEmail(parsed.subject, parsed.text, parsed.html, parsed.date, msg.uid);
-            recent.push({
-              uid: msg.uid,
-              date: parsed.date,
-              from: parsed.from?.text || '',
-              subject: parsed.subject || '',
-              parsedPayment: payment ? { amount: payment.amount, utr: payment.utr, txnId: payment.txnId, sender: payment.senderName } : null
-            });
-          }
-        }
-      } finally {
-        lock.release();
-      }
-    } finally {
-      try { await client.logout(); } catch (_) {}
-    }
-
-    recent.reverse();
-    res.json({
-      ok: true,
-      gmailUser: merchant.gmailUser,
-      passLength: merchant.gmailAppPass.replace(/\s+/g, '').length,
-      inboxTotal: total,
-      recentEmails: recent
-    });
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message, code: err.code || err.responseCode || null });
-  }
-});
-
 app.post('/api/v1/checkout/verify-utr', async (req, res) => {
   try {
     await ensureMongo();
