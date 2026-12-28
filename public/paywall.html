@@ -3,275 +3,182 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Secure UPI Checkout</title>
+  <title>UPI Checkout</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/paywall.css">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 </head>
 <body>
-  <div class="bg-mesh"></div>
+  <main class="checkout-shell">
 
-  <main class="checkout-wrapper">
-    
-    <!-- PAYWALL ACTIVE CARD -->
-    <div class="paywall-card" id="paywallCard">
-      
-      <!-- Top Brand Header -->
-      <div class="card-top">
-        <div class="merchant-badge">
-          <div class="merchant-logo-mark" id="merchantLogo">P</div>
-          <div>
-            <h2 class="merchant-name" id="merchantNameDisplay">Verified Merchant</h2>
-            <div class="verified-merchant-tag">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
+    <!-- ACTIVE PAYMENT SHEET -->
+    <section class="checkout-card" id="paywallCard" aria-label="UPI Checkout">
+
+      <!-- Razorpay-style Trust Header -->
+      <header class="checkout-header">
+        <div class="header-merchant">
+          <div class="merchant-avatar" id="merchantLogo" aria-hidden="true">P</div>
+          <div class="merchant-meta">
+            <h1 class="merchant-name" id="merchantNameDisplay">Verified Merchant</h1>
+            <div class="merchant-sub">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
-              Verified Merchant
+              <span>Trusted Business</span>
             </div>
           </div>
         </div>
 
-        <div class="order-ref-pill">
-          <span class="ref-label">Order</span>
-          <span class="ref-val font-mono" id="orderRefDisplay">PAY-000000</span>
+        <div class="header-amount">
+          <span class="amount-value" id="amountDisplay">₹0.00</span>
+          <span class="order-id" id="orderRefDisplay">PAY-000000</span>
         </div>
-      </div>
+      </header>
 
-      <!-- Amount Header -->
-      <div class="amount-hero">
-        <span class="currency-tag">Amount to Pay</span>
-        <div class="amount-val" id="amountDisplay">₹0.00</div>
-        <div class="amount-purpose" id="purposeDisplay">Complete your payment securely via UPI</div>
-      </div>
+      <div class="checkout-body">
+        <p class="payment-note" id="purposeDisplay">UPI Payment</p>
 
-      <!-- Digital Product Highlight Banner -->
-      <div class="product-highlight-banner">
-        <div class="product-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Instant Confirmation</span>
-        </div>
-        <p class="product-title-text">Scan the QR or tap any UPI app to complete your payment instantly.</p>
-      </div>
-
-      <!-- Dynamic QR & Scanner Showcase -->
-      <div class="qr-showcase-box">
-        <div class="qr-frame">
-          <div class="laser-scanner"></div>
-          <!-- Dynamic modified QR Code with exact amount -->
-          <img src="/qr-code.jpeg" alt="Dynamic UPI QR" class="dynamic-qr-img" id="dynamicQrImg">
-        </div>
-
-        <!-- Down payment badge below QR -->
-        <div class="down-payment-label">
-          <span class="live-pulse"></span>
-          <span>SCAN &amp; PAY EXACT AMOUNT • INSTANT SOURCE CODE ACCESS</span>
-        </div>
-      </div>
-
-      <!-- 1-Tap Mobile Intent Deep-Links -->
-      <div class="intent-section" id="intentSection">
-        <div class="intent-divider">
-          <span>OR PAY VIA MOBILE UPI APP</span>
-        </div>
-
-        <!-- Universal / Direct UPI Intent -->
-        <a id="btnPayDirect" class="btn-intent-primary" href="#">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-          <span id="btnPayDirectText">Pay via Any UPI App</span>
-        </a>
-
-        <!-- App-Specific Dedicated Deep-Links -->
-        <div class="intent-grid">
-          <a id="btnPhonePe" class="intent-card app-phonepe" href="#" style="display: none;">
-            <div class="intent-icon-wrap" style="background: #5f259f;">
-              <span class="intent-app-initial">P</span>
-            </div>
-            <span class="intent-app-name">PhonePe</span>
-          </a>
-
-          <a id="btnPaytm" class="intent-card app-paytm" href="#">
-            <div class="intent-icon-wrap" style="background: #00baf2;">
-              <span class="intent-app-initial" style="font-size: 10px;">Pay</span>
-            </div>
-            <span class="intent-app-name">Paytm</span>
-          </a>
-
-          <a id="btnFamPay" class="intent-card app-fampay" href="#">
-            <div class="intent-icon-wrap" style="background: #ffd200; color: #1e293b;">
-              <span class="intent-app-initial">F</span>
-            </div>
-            <span class="intent-app-name">FamPay</span>
-          </a>
-
-          <a id="btnNavi" class="intent-card app-navi" href="#">
-            <div class="intent-icon-wrap" style="background: #00c6ff;">
-              <span class="intent-app-initial">N</span>
-            </div>
-            <span class="intent-app-name">Navi</span>
-          </a>
-
-          <a id="btnSuperMoney" class="intent-card app-supermoney" href="#">
-            <div class="intent-icon-wrap" style="background: linear-gradient(135deg, #10b981, #047857);">
-              <span class="intent-app-initial">S</span>
-            </div>
-            <span class="intent-app-name">super.money</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- UPI ID Copy & Manual Details -->
-      <div class="pay-actions">
-        <div class="upi-id-bar">
-          <div class="upi-text-wrap">
-            <span class="upi-sub">Direct Payee UPI ID</span>
-            <span class="upi-address font-mono" id="upiIdDisplay">Loading…</span>
+        <!-- QR Code Block -->
+        <div class="qr-panel">
+          <div class="qr-box">
+            <img src="/qr-code.jpeg" alt="Scan to pay via UPI" class="qr-img" id="dynamicQrImg" width="196" height="196">
           </div>
-          <button type="button" class="btn-copy" id="copyUpiBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          <p class="qr-hint">Scan with PhonePe, GPay, Paytm, or any UPI app</p>
+        </div>
+
+        <!-- Mobile UPI Apps -->
+        <div class="intent-section" id="intentSection">
+          <a id="btnPayDirect" class="btn-primary-upi" href="#">
+            <span id="btnPayDirectText">Pay using any UPI app</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
-            <span>Copy</span>
+          </a>
+
+          <div class="upi-apps-row">
+            <a id="btnPhonePe" class="upi-app-chip" href="#">
+              <span class="app-dot" style="background:#5f259f;color:#fff;">P</span>
+              <span>PhonePe</span>
+            </a>
+            <a id="btnPaytm" class="upi-app-chip" href="#">
+              <span class="app-dot" style="background:#00baf2;color:#fff;font-size:9px;">Pay</span>
+              <span>Paytm</span>
+            </a>
+            <a id="btnFamPay" class="upi-app-chip" href="#">
+              <span class="app-dot" style="background:#ffd200;color:#111827;">F</span>
+              <span>FamPay</span>
+            </a>
+            <a id="btnNavi" class="upi-app-chip" href="#">
+              <span class="app-dot" style="background:#0ea5e9;color:#fff;">N</span>
+              <span>Navi</span>
+            </a>
+            <a id="btnSuperMoney" class="upi-app-chip" href="#">
+              <span class="app-dot" style="background:#059669;color:#fff;">S</span>
+              <span>super.money</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- UPI ID Copy Row -->
+        <div class="upi-copy-row">
+          <div class="upi-copy-meta">
+            <span class="upi-copy-label">UPI ID</span>
+            <span class="upi-copy-value" id="upiIdDisplay">Loading…</span>
+          </div>
+          <button type="button" class="btn-copy" id="copyUpiBtn" aria-label="Copy UPI ID">
+            Copy
           </button>
         </div>
-      </div>
 
-      <!-- Real-Time Auto-Verification Radar -->
-      <div class="radar-status-bar">
-        <div class="radar-circle">
-          <div class="radar-wave"></div>
-          <div class="radar-dot"></div>
+        <!-- Live Verification Strip -->
+        <div class="status-strip" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <span class="status-title" id="radarTitle">Waiting for payment…</span>
+            <span class="status-sub" id="radarDesc">Updates automatically once received</span>
+          </div>
+          <span class="status-timer" id="paywallTimer">04:59</span>
         </div>
-        <div class="radar-info">
-          <div class="radar-title" id="radarTitle">Auto-verifying payment in real time...</div>
-          <div class="radar-desc" id="radarDesc">Listening to bank email notifications. No page reload required.</div>
-        </div>
-        <div class="session-timer font-mono" id="paywallTimer">04:59</div>
-      </div>
 
-      <!-- Manual UTR Fallback -->
-      <div class="utr-accordion">
-        <div class="utr-toggle" id="utrToggle">
-          <span>Paid already? Enter UTR / Ref Number manually</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </div>
-        <div class="utr-drawer hidden" id="utrDrawer">
-          <div class="utr-input-row">
-            <input type="text" id="manualUtrInput" class="utr-field" placeholder="Enter 12-digit UPI UTR">
-            <button type="button" class="btn-verify-utr" id="submitUtrBtn">Verify UTR</button>
+        <!-- Manual UTR Fallback -->
+        <div class="utr-section">
+          <button type="button" class="utr-toggle" id="utrToggle" aria-expanded="false" aria-controls="utrDrawer">
+            <span>Already paid? Verify with UTR</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="utr-drawer hidden" id="utrDrawer">
+            <label class="sr-only" for="manualUtrInput">12-digit UTR or reference number</label>
+            <div class="utr-form">
+              <input type="text" id="manualUtrInput" class="utr-input" inputmode="numeric" placeholder="Enter 12-digit UTR number">
+              <button type="button" class="btn-verify" id="submitUtrBtn">Verify</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Security Guarantee -->
-      <div class="security-foot">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <footer class="checkout-footer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-        <span>End-to-End Encrypted Peer-to-Peer UPI Settlement</span>
-      </div>
+        <span>Secured by UPI</span>
+      </footer>
+    </section>
 
-    </div>
-
-    <!-- SUCCESS SCREEN (Hidden by default) -->
-    <div class="success-card hidden" id="successCard">
-      <div class="checkmark-wrap">
-        <div class="checkmark-circle">
-          <svg class="checkmark-svg" viewBox="0 0 52 52">
-            <circle class="checkmark-circle-bg" cx="26" cy="26" r="25" fill="none"/>
-            <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+    <!-- RAZORPAY-STYLE PAYMENT SUCCESS SCREEN -->
+    <section class="success-card hidden" id="successCard" aria-label="Payment Successful">
+      <div class="success-top">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
+        <h1 class="success-title">Payment Successful</h1>
+        <p class="success-amount" id="successAmtDisplay">₹0.00</p>
+        <p class="success-merchant" id="successMerchantLine">Paid to Merchant</p>
       </div>
 
-      <div class="success-headline">
-        <span class="pill-verified">Payment Confirmed &amp; Verified</span>
-        <h2 class="success-amt" id="successAmtDisplay">₹0.00</h2>
-        <p class="success-sub">Transaction received and validated via merchant bank alert stream.</p>
-      </div>
-
-      <!-- Digital Delivery Box -->
-      <div class="delivery-card" id="deliveryCard">
-        <div class="delivery-header">
-          <span class="delivery-badge">PAYMENT VERIFIED</span>
-          <h3 class="delivery-title">Your payment has been confirmed!</h3>
-          <p class="delivery-desc">Redirecting in <span id="redirectCountdown" class="countdown-pill">3s</span>…</p>
-        </div>
-        <a id="btnDownloadDrive" class="btn-download-drive" href="#" target="_blank" rel="noopener noreferrer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Continue</span>
-        </a>
-      </div>
-
-      <!-- Receipt Box -->
-      <div class="receipt-card">
+      <div class="receipt-list">
         <div class="receipt-row">
-          <span>Order ID</span>
-          <strong class="font-mono" id="receiptOrderId">-</strong>
+          <span class="receipt-label">Order ID</span>
+          <span class="receipt-val mono" id="receiptOrderId">—</span>
         </div>
         <div class="receipt-row">
-          <span>Paid By</span>
-          <strong id="receiptPayer">-</strong>
+          <span class="receipt-label">UTR / Ref No.</span>
+          <span class="receipt-val mono" id="receiptUtr">—</span>
         </div>
         <div class="receipt-row">
-          <span>Paid To</span>
-          <strong id="receiptPayee">-</strong>
+          <span class="receipt-label">Transaction ID</span>
+          <span class="receipt-val mono" id="receiptTxnId">—</span>
         </div>
         <div class="receipt-row">
-          <span>Bank UTR / Ref</span>
-          <strong class="font-mono text-emerald" id="receiptUtr">-</strong>
+          <span class="receipt-label">Paid By</span>
+          <span class="receipt-val" id="receiptPayer">—</span>
         </div>
         <div class="receipt-row">
-          <span>Transaction ID</span>
-          <strong class="font-mono" id="receiptTxnId">-</strong>
+          <span class="receipt-label">Paid To</span>
+          <span class="receipt-val" id="receiptPayee">—</span>
         </div>
         <div class="receipt-row">
-          <span>Verified At</span>
-          <strong id="receiptTime">-</strong>
+          <span class="receipt-label">Date &amp; Time</span>
+          <span class="receipt-val" id="receiptTime">—</span>
         </div>
       </div>
 
-      <!-- Receipt Actions -->
-      <div class="receipt-actions">
-        <button type="button" class="btn-print" id="printReceiptBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 6 2 18 2 18 9"/>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-            <rect x="6" y="14" width="12" height="8"/>
-          </svg>
-          Print Receipt
-        </button>
-        <button type="button" class="btn-recheck" id="btnRecheckStatus">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          Check Again
-        </button>
-        <button type="button" class="btn-pay-again" id="btnPayAgain">
-          New Payment
-        </button>
-        <button type="button" class="btn-return" id="returnMerchantBtn">
-          Done
-        </button>
+      <div class="success-actions">
+        <button type="button" class="btn-outline" id="printReceiptBtn">Download Receipt</button>
+        <button type="button" class="btn-done" id="returnMerchantBtn">Done</button>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <div class="toast-box" id="toastBox"></div>
+  <div class="toast-stack" id="toastBox" aria-live="polite"></div>
 
   <script src="/js/checkout.js"></script>
   <script src="/paywall.js"></script>
