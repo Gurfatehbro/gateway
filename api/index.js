@@ -581,6 +581,11 @@ app.get('/api/merchant/dashboard', requireAdmin, async (req, res) => {
       : await MerchantModel.findOne({ id: merchantId });
     if (!merchant) return res.status(404).json({ error: 'Merchant not found' });
 
+    // Auto-verify any pending orders when the merchant opens/refreshes dashboard
+    try {
+      await syncPendingOrdersForMerchant(merchant, { limit: 15 });
+    } catch (_) {}
+
     const orders = await OrderModel.find({ merchantId: merchant.id }).sort({ createdAt: -1 }).limit(50).lean();
     const paidOrders = orders.filter((o) => o.status === 'PAID');
     const pendingOrders = orders.filter((o) => o.status === 'PENDING');
