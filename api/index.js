@@ -176,7 +176,7 @@ async function syncPendingOrdersForMerchant(merchant, { force = false, limit = 1
   const pendingQuery = targetOrderId
     ? { merchantId: merchant.id, orderId: targetOrderId, status: 'PENDING' }
     : { merchantId: merchant.id, status: 'PENDING' };
-  const pendingOrders = await OrderModel.find(pendingQuery).sort({ createdAt: 1 });
+  const pendingOrders = await OrderModel.find(pendingQuery).sort({ createdAt: -1 });
   if (pendingOrders.length === 0) {
     return { checked: false, matched: null };
   }
@@ -759,7 +759,7 @@ app.get('/api/v1/checkout/status/:orderId', async (req, res) => {
     let lastError = null;
     if (merchant) {
       try {
-        await syncPendingOrdersForMerchant(merchant, { limit: 15 });
+        await syncPendingOrdersForMerchant(merchant, { limit: 15, targetOrderId: orderId });
       } catch (imapErr) {
         lastError = imapErr.message;
         console.error('[Vercel IMAP Check]', imapErr.message);

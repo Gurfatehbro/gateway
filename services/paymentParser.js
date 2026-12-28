@@ -10,8 +10,16 @@ function cleanAmount(raw) {
   return isNaN(val) ? 0 : val;
 }
 
+function decodeBasicEntities(str) {
+  return (str || '')
+    .replace(/&#8377;|&#x20b9;/gi, '₹')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&');
+}
+
 function parsePaymentEmail(subject, text, html, date, uid) {
-  const combined = `${subject || ''}\n${text || ''}\n${html ? html.replace(/<[^>]+>/g, ' ') : ''}`;
+  const cleanHtml = html ? decodeBasicEntities(html.replace(/<[^>]+>/g, ' ')) : '';
+  const combined = `${decodeBasicEntities(subject)}\n${decodeBasicEntities(text)}\n${cleanHtml}`;
 
   // Check if subject or text indicates received payment / credit
   const receivedKeywords = /(received|credited|deposit|transferred to you|payment of|credit alert)/i;
